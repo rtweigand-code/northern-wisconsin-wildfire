@@ -787,7 +787,8 @@
               }))
             }
           });
-          map.add(roads);
+          // Insert roads below the selection outline and DNR community points.
+          map.add(roads, map.layers.indexOf(selection));
           try {
             await roads.load();
           } catch (e) {

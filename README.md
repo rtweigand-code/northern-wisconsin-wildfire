@@ -18,3 +18,5 @@ New in this update:
 Data files and summary totals are unchanged. Previously implemented functionality remains: 72-county daily-danger list without row dates, record dates in feature details, historical summaries, independent layers, click-away deselection, statewide preparedness guidance and selected verified local links.
 
 Validation: JavaScript syntax; simulated map/UI checks for all legend combinations, matching renderer colors and line widths, statewide home extent, designation explanations, selection/clearing, daily list, summaries, source pages, and failed rating retrieval. SVG icons parsed successfully. Archive integrity verified. Live browser appearance and map-service behavior still need checking after GitHub Pages deployment.
+
+Layer-order fix: highways are inserted below the selection outline and community points, preserving community points as the top operational layer after delayed loading and repeated toggles.
