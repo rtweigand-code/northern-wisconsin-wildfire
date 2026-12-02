@@ -23,6 +23,28 @@
     'High': '#ff963f',
     'Very High': '#f45b59'
   };
+  // One source of truth for the map renderers and their visual legends.
+  const municipalHistory = {
+    title: 'Municipal fire history', labels: ['0','1–9','10–24','25–49','50+'],
+    breaks: [[0,0],[1,9],[10,24],[25,49],[50,99999]],
+    colors: [[193,241,234,.1],[117,221,201,.23],[57,191,172,.4],[17,150,144,.55],[0,104,121,.72]]
+  };
+  const countyHistory = {
+    title: 'County fire history', labels: ['0','1–99','100–299','300–599','600+'],
+    breaks: [[0,0],[1,99],[100,299],[300,599],[600,99999]],
+    colors: [[255,233,192,.12],[255,209,135,.25],[239,173,67,.4],[217,123,31,.55],[177,71,20,.7]]
+  };
+  const highwayStyles = [
+    ['Interstate','#fff1bd',2.6], ['US highway','#f9da96',2.2],
+    ['State highway','#fff4d2',1.6], ['County highway','#9fbecb',1]
+  ];
+  const designationDescriptions = {
+    'Very High': 'DNR’s highest community threat category, identifying the greatest assessed potential for wildfire to threaten multiple structures.',
+    'High': 'An elevated community threat category, identifying substantial potential for wildfire to threaten multiple structures.',
+    'Concern': 'A community containing at least two contiguous square miles of High or Very High risk, despite not receiving either designation overall.'
+  };
+  const designationMethod = 'DNR’s statewide assessment, completed in 2008, combined vegetation hazard (40%), development near wildland vegetation—the wildland–urban interface (30%)—and ignition risk (30%). Municipal results were classified using natural breaks and field verification.';
+  const statewideExtent = {type:'extent', xmin:-93.1, ymin:42.45, xmax:-86.7, ymax:47.35, spatialReference:{wkid:4326}};
   const dailyDangerNote =
     'Ratings are provided by Wisconsin DNR’s daily fire-danger service. The date shown in county details is the source record’s last-changed date, not necessarily the date of its latest assessment. This app retrieves ratings every five minutes.';
   const ratings = {
@@ -110,8 +132,9 @@
       updateDangerDetail(kind === 'county' ? a.name : a.county);
       $('designation').textContent = a.risk || 'Not listed in DNR source';
       $('designation').style.color = communityColors[a.risk] || '#b3c9d6';
-      $('designationNote').textContent =
-        'From the supplied DNR community list. An unlisted municipality is not classified as low risk.';
+      $('designationNote').textContent = designationDescriptions[a.risk]
+        ? designationDescriptions[a.risk] + ' Based on DNR’s 2008 assessment.'
+        : 'This municipality does not appear in the supplied DNR community list; no designation is assigned.';
       const rows = [];
       if (kind === 'municipality') rows.push(['Resident population · Jan. 2026', a.population ==
         null ? 'Not matched' : fmt(a.population)
@@ -176,21 +199,56 @@
     if (!found.length) out.textContent = 'No matching places.';
   });
 
+  // Legends are grouped by active layer and use the same symbols as the map.
   function renderLegends() {
-    const blocks = [];
-    if ($('toggle-points').checked) blocks.push(
-      'DNR designations: Concern (yellow), High (orange), Very High (red).');
-    if ($('toggle-municipalities').checked) blocks.push(
-      'Municipal recorded fires: 0 / 1–9 / 10–24 / 25–49 / 50+ (light to dark teal).');
-    if ($('toggle-counties').checked) blocks.push(
-      'County recorded fires: 0 / 1–99 / 100–299 / 300–599 / 600+ (light to dark amber).');
-    if ($('toggle-danger').checked) blocks.push(
-      'Danger: Low (green), Moderate (yellow), High (orange), Very High (coral), Extreme (red); unavailable (gray).'
-      );
-    if ($('toggle-highways').checked) blocks.push(
-      'Highways: Interstate / U.S. / State / County. Loading may take a moment.');
-    $('legends').textContent = blocks.join(' ');
-    $('legends').className = 'caption';
+    const container = $('legends');
+    container.replaceChildren();
+    const enabled = ['points','municipalities','counties','danger','highways'].filter(key => $('toggle-' + key).checked);
+    container.hidden = enabled.length === 0;
+    if (!enabled.length) return;
+    const heading = document.createElement('h3'); heading.textContent = 'Legend'; container.append(heading);
+    const cssColor = color => Array.isArray(color) ? 'rgba(' + color.join(',') + ')' : color;
+    function group(title) {
+      const section = document.createElement('section'); section.className = 'legend-layer';
+      const titleElement = document.createElement('h4'); titleElement.textContent = title;
+      section.append(titleElement); container.append(section); return section;
+    }
+    function bar(section, entries, circles = false) {
+      const row = document.createElement('div'); row.className = 'legend-bar';
+      row.style.gridTemplateColumns = 'repeat(' + entries.length + ', minmax(0, 1fr))';
+      entries.forEach(([label,color]) => {
+        const item = document.createElement('div'); item.className = 'legend-item';
+        const swatch = document.createElement('span'); swatch.className = circles ? 'legend-dot' : 'legend-color';
+        swatch.style.backgroundColor = cssColor(color); swatch.setAttribute('aria-hidden','true');
+        const text = document.createElement('span'); text.className = 'legend-label'; text.textContent = label;
+        item.append(swatch,text); row.append(item);
+      }); section.append(row);
+    }
+    enabled.forEach(key => {
+      if(key === 'points') {
+        const section = group('DNR at-risk communities');
+        bar(section, ['Concern','High','Very High'].map(label => [label,communityColors[label]]), true);
+      } else if(key === 'municipalities' || key === 'counties') {
+        const settings = key === 'municipalities' ? municipalHistory : countyHistory;
+        const section = group(settings.title);
+        const label = document.createElement('p'); label.textContent = 'Recorded fires, 2012–2025'; label.className = 'legend-note'; section.append(label);
+        bar(section, settings.labels.map((label,i) => [label,settings.colors[i]]));
+      } else if(key === 'danger') {
+        const section = group('Daily county fire danger');
+        bar(section, Object.keys(ratings).map(code => [ratings[code], colors[code] + '70']));
+        const unavailable = document.createElement('div'); unavailable.className = 'legend-unavailable';
+        const swatch = document.createElement('span'); swatch.className = 'legend-color'; swatch.style.backgroundColor = 'rgba(140,140,140,.2)'; swatch.setAttribute('aria-hidden','true');
+        const label = document.createElement('span'); label.textContent = 'Unavailable'; unavailable.append(swatch,label); section.append(unavailable);
+      } else {
+        const section = group('Major highways'), grid = document.createElement('div'); grid.className = 'legend-roads';
+        highwayStyles.forEach(([label,color,width]) => {
+          const item = document.createElement('div'); item.className = 'legend-road-item';
+          const sample = document.createElement('span'); sample.className = 'legend-road-line'; sample.style.borderTop = width + 'px solid ' + color; sample.setAttribute('aria-hidden','true');
+          const text = document.createElement('span'); text.textContent = label.replace('US highway','U.S.').replace(' highway','');
+          item.append(sample,text); grid.append(item);
+        }); section.append(grid);
+      }
+    });
   }
   ['points', 'municipalities', 'counties', 'danger', 'highways'].forEach(k => $('toggle-' + k)
     .addEventListener('change', () => {
@@ -400,7 +458,7 @@
       title: 'About this project',
       sections: [
         ['Wildfire information in one place',
-          'Wisconsin Wildfire Preparedness helps residents, seasonal property owners, and local officials explore wildfire information for Wisconsin communities. Developed by Raymond Weigand for UW–Madison GEOG 778, the map opens in Wisconsin and includes statewide data.'
+          'Wisconsin Wildfire Preparedness helps residents, seasonal property owners, and local officials explore wildfire information for Wisconsin communities. Developed by Raymond Weigand for UW–Madison GEOG 778, the application provides statewide coverage.'
         ],
         ['Different measures, local context',
           'Explore DNR community designations, daily county fire danger, recorded wildfire activity from 2012–2025, population, and major highways. Municipal boundaries let you explore your area even if it is absent from the DNR community list. These measures provide context; they are not combined into a vulnerability score.'
@@ -414,7 +472,16 @@
       title: 'Data Sources',
       sections: [
         ['DNR at-risk communities',
-          'Source: Wisconsin DNR community risk list supplied as a PDF/text document. Points show the source categories Concern, High, and Very High. They are municipal reference locations, not individual homes or exact settlement boundaries. The assessment is historical; its current review date has not been confirmed. An unlisted municipality is not classified as low risk.'
+          'Source: Wisconsin DNR’s Wisconsin List of Communities at Risk and Communities of Concern. Points represent municipal reference locations, not individual properties. Designations come from the statewide assessment completed in 2008; this app does not recalculate them using the 2012–2025 records.',
+          designationMethod,
+          'Very High: ' + designationDescriptions['Very High'],
+          'High: ' + designationDescriptions['High'],
+          'Concern: ' + designationDescriptions['Concern'],
+          'These are historical community-level designations, separate from daily county fire danger. Absence from the list means no designation is shown, rather than an assigned Low rating.',
+          [
+            ['DNR statewide forest assessment (2010), pp. 300–302','https://dnr.wisconsin.gov/sites/default/files/topic/ForestPlanning/WisconsinAssessment_final_061810.pdf#page=303'],
+            ['Wisconsin hazard assessment: community-risk methodology, pp. 257–258','https://wem.wi.gov/wp-content/library/Mitigation/Appendix_A_THIRA.pdf#page=258']
+          ]
         ],
         ['Daily county fire danger',
           'Source: Wisconsin DNR WisBURN — official fire conditions and restrictions. The app connects to DNR’s Current Fire Danger county layer. County ratings describe changing conditions and are separate from the community designations.',
@@ -433,7 +500,7 @@
           ]
         ],
         ['Boundaries and population',
-          'Municipal boundaries: Wisconsin Department of Administration, July 2026. County boundaries: Wisconsin DNR County Boundaries 24K. Population: DOA final January 2026 municipal estimates. Municipalities crossing county lines are represented by their county portions. Population describes residents, not seasonal visitors or people currently present.'
+          'Municipal boundaries: Wisconsin Legislative Technology Services Bureau (LTSB), July 2026. County boundaries: Wisconsin DNR County Boundaries 24K. Population: DOA final January 2026 municipal estimates. Municipalities crossing county lines are represented by their county portions. Population describes residents, not seasonal visitors or people currently present.'
         ],
         ['Major highways',
           'Source: Geofabrik’s Wisconsin OpenStreetMap extract. The layer identifies Interstate, U.S., state, and county highway segments from route references and road names. It provides geographic context; it does not calculate travel time, evacuation capacity, or independent exits.',
@@ -472,7 +539,7 @@
           'Each checkbox controls a separate layer: DNR community points, municipal fire-history polygons, county fire-history polygons, daily county danger, or highway lines. Search highlights a place without changing your checkboxes. Highways load when first enabled and may take a moment.'
         ],
         ['Overlapping features',
-          'If layers overlap, clicks prioritize community points, then roads, municipal polygons, county fire history, and county danger. Turn off an upper layer to select a feature underneath it. A background basemap label is not a selectable data feature.'
+          'If layers overlap, clicks prioritize community points, then roads, municipal polygons, county fire history, and county danger. Turn off an upper layer to select a feature underneath it. The visual legend beneath the checkboxes shows only enabled layers. A background basemap label is not a selectable data feature.'
         ],
         ['Daily county fire danger',
           'At a glance shows five counties ordered by DNR danger level. Tied ratings are listed alphabetically; alphabetical position does not imply greater danger. View all counties opens the full county-and-rating list, with unavailable ratings last. Select a county to see its source record date in the right panel.'
@@ -602,32 +669,8 @@
         }
       });
     }
-    const countyLayer = history(counties, 'County fire history', [
-      [0, 0],
-      [1, 99],
-      [100, 299],
-      [300, 599],
-      [600, 99999]
-    ], [
-      [255, 233, 192, .12],
-      [255, 209, 135, .25],
-      [239, 173, 67, .4],
-      [217, 123, 31, .55],
-      [177, 71, 20, .7]
-    ]);
-    const muniLayer = history(municipalities, 'Municipal fire history', [
-      [0, 0],
-      [1, 9],
-      [10, 24],
-      [25, 49],
-      [50, 99999]
-    ], [
-      [193, 241, 234, .1],
-      [117, 221, 201, .23],
-      [57, 191, 172, .4],
-      [17, 150, 144, .55],
-      [0, 104, 121, .72]
-    ]);
+    const countyLayer = history(counties, countyHistory.title, countyHistory.breaks, countyHistory.colors);
+    const muniLayer = history(municipalities, municipalHistory.title, municipalHistory.breaks, municipalHistory.colors);
     const dangerLayer = new FeatureLayer({
       url: 'https://dnrmaps.wi.gov/arcgis/rest/services/FR_WIS_BURN/FR_WIS_BURN_MAP_EXT/MapServer/13',
       title: 'County fire danger',
@@ -676,8 +719,7 @@
       view = new MapView({
         container: 'viewDiv',
         map,
-        center: [-90.1, 45.6],
-        zoom: 7,
+        extent: statewideExtent,
         popupEnabled: false
       });
     let roads = null;
@@ -735,12 +777,7 @@
                 color: '#b7c6ce',
                 width: 1
               },
-              uniqueValueInfos: [
-                ['Interstate', '#fff1bd', 2.6],
-                ['US highway', '#f9da96', 2.2],
-                ['State highway', '#fff4d2', 1.6],
-                ['County highway', '#9fbecb', 1]
-              ].map(([value, color, width]) => ({
+              uniqueValueInfos: highwayStyles.map(([value, color, width]) => ({
                 value,
                 symbol: {
                   type: 'simple-line',
@@ -770,10 +807,7 @@
     ['points', 'municipalities', 'counties', 'danger', 'highways'].forEach(k => {
       if ($('toggle-' + k).checked) mapApi.visibility(k);
     });
-    $('home').onclick = () => view.goTo({
-      center: [-90.1, 45.6],
-      zoom: 7
-    }).catch(() => {});
+    $('home').onclick = () => view.goTo(statewideExtent).catch(() => {});
     view.when(() => {
       $('mapStatus').hidden = true;
       if (selected && selected.kind !== 'highway') mapApi.select(selected.feature, false);

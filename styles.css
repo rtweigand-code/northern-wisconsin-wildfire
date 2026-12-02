@@ -820,3 +820,23 @@ select {
 .point-icon {
   background: #ff963f
 }
+
+/* Visual legends use exactly the map renderer colors and classes. */
+.map-legends {margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.map-legends>h3 {margin:0 0 14px;font-size:1rem;color:#e5edf4}
+.map-legends .legend-layer {margin:0 0 18px;padding:0}
+.legend-layer h4 {margin:0 0 8px;font-size:.875rem;font-weight:600;color:#e5edf4}
+.legend-note {margin:0 0 8px;font-size:.8rem;color:var(--muted)}
+.legend-bar {display:grid;gap:2px;align-items:start}
+.legend-item {display:flex;flex-direction:column;align-items:stretch;text-align:center;gap:7px;min-width:0}
+.legend-color {display:block;height:14px;border:1px solid #6a7f8b88;border-radius:2px;box-sizing:border-box}
+.legend-dot {align-self:center;display:block;width:13px;height:13px;border-radius:50%;border:1px solid #102330}
+.legend-label {font-size:.75rem;line-height:1.3;color:#d5e2ed;letter-spacing:-.15px}
+.legend-unavailable {display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.8rem}
+.legend-unavailable .legend-color {width:25px;flex-shrink:0}
+.legend-roads {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.legend-road-item {display:flex;align-items:center;gap:8px;font-size:.8rem}
+.legend-road-line {display:block;width:35px;flex-shrink:0;height:0}
+.toggles svg.layer-icon {display:block;width:21px;height:21px;font-size:initial;font-weight:normal}
+.toggles svg.danger-icon {color:#ff963f}
+.toggles svg.road-icon {color:#d7e8ee}

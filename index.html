@@ -6,16 +6,16 @@
 <meta name="description" content="Explore Wisconsin community wildfire designations, recorded fire history, county fire danger, and major highways.">
 <title>Wisconsin Wildfire Preparedness</title>
 <link rel="stylesheet" href="https://js.arcgis.com/4.34/esri/themes/dark/main.css">
-<link rel="stylesheet" href="styles.css?v=refinements-3">
-<script src="communities.js?v=refinements-3" defer>
+<link rel="stylesheet" href="styles.css?v=visual-legends-5">
+<script src="communities.js?v=visual-legends-5" defer>
 </script>
-<script src="municipalities.js?v=refinements-3" defer>
+<script src="municipalities.js?v=visual-legends-5" defer>
 </script>
-<script src="counties.js?v=refinements-3" defer>
+<script src="counties.js?v=visual-legends-5" defer>
 </script>
 <script src="https://js.arcgis.com/4.34/" defer>
 </script>
-<script src="app.js?v=refinements-3" defer>
+<script src="app.js?v=visual-legends-5" defer>
 </script>
 </head>
 <body>
@@ -68,17 +68,17 @@
 </label>
 <label>
 <input id="toggle-danger" type="checkbox">
-<span class="layer-icon danger-icon">♨</span>
+<svg class="layer-icon danger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1 5-4 6-4 10-2-1-2-3-2-3-2 3-3 5-2 8a8 8 0 0 0 16-2c0-4-3-7-5-9 0 4-2 5-2 5s1-5-1-9Z"/></svg>
 <span>County fire danger</span>
 </label>
 <label>
 <input id="toggle-highways" type="checkbox">
-<span class="layer-icon road-icon">╱</span>
+<svg class="layer-icon road-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 3 3 21M17 3l4 18M12 3v3m0 4v4m0 4v3"/></svg>
 <span>Major highways</span>
 </label>
 </div>
 <p class="caption">Turn layers on independently. Select a visible feature to see its information.</p>
-<div id="legends">
+<div id="legends" class="map-legends" aria-label="Legend for enabled map layers">
 </div>
 </section>
 <section class="glance">
@@ -103,7 +103,7 @@
 </div>
 <div id="mapStatus" role="status">Loading map…</div>
 <button id="home" class="home-button" aria-label="Reset map extent" title="Reset map extent">⌂</button>
-<div class="map-footnote">Wisconsin-wide data · Wisconsin opening view</div>
+
 </main>
 <aside id="detailPanel" class="details" aria-label="Selected feature details">
 <div class="detail-heading">
