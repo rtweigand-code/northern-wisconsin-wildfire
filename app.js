@@ -400,7 +400,7 @@
       title: 'About this project',
       sections: [
         ['Wildfire information in one place',
-          'Northern Wisconsin Wildfire Preparedness helps residents, seasonal property owners, and local officials explore wildfire information for Wisconsin communities. Developed by Raymond Weigand for UW–Madison GEOG 778, the map opens in Northern Wisconsin and includes statewide data.'
+          'Wisconsin Wildfire Preparedness helps residents, seasonal property owners, and local officials explore wildfire information for Wisconsin communities. Developed by Raymond Weigand for UW–Madison GEOG 778, the map opens in Wisconsin and includes statewide data.'
         ],
         ['Different measures, local context',
           'Explore DNR community designations, daily county fire danger, recorded wildfire activity from 2012–2025, population, and major highways. Municipal boundaries let you explore your area even if it is absent from the DNR community list. These measures provide context; they are not combined into a vulnerability score.'
