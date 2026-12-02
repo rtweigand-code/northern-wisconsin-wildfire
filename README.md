@@ -1,4 +1,4 @@
-# Northern Wisconsin Wildfire Preparedness
+# Wisconsin Wildfire Preparedness
 
 ## Install this complete update
 Extract the ZIP first. Open your existing repository, select Add file > Upload files, and upload the eight extracted files directly into its root. Do not upload the ZIP itself or a containing folder. Commit the replacements. Reload the website after Pages deployment finishes.
