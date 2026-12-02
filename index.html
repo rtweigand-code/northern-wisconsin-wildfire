@@ -1,37 +1,36 @@
-<!doctype html>
-<html lang="en">
-<head>
+<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Explore Wisconsin community wildfire designations, recorded fire history, county fire danger, and major highways.">
 <title>Northern Wisconsin Wildfire Preparedness</title>
-<link rel="stylesheet" href="https://js.arcgis.com/4.34/esri/themes/dark/main.css">
-<link rel="stylesheet" href="styles.css">
-<script src="communities.js" defer></script>
-<script src="municipalities.js" defer></script>
-<script src="https://js.arcgis.com/4.34/" defer onerror="document.getElementById('status').textContent='Map library could not load. Check your internet connection. Community search is still available.'"></script>
-<script src="app.js" defer></script>
-</head>
-<body>
-<header><div class="brand">NORTHERN WISCONSIN</div><h1>Wildfire preparedness</h1><p>Explore community risk. Understand the local context.</p></header>
+<link rel="stylesheet" href="https://js.arcgis.com/4.34/esri/themes/dark/main.css"><link rel="stylesheet" href="styles.css?v=layer-dashboard-1">
+<script src="communities.js?v=layer-dashboard-1" defer></script><script src="municipalities.js?v=layer-dashboard-1" defer></script><script src="counties.js?v=layer-dashboard-1" defer></script>
+<script src="https://js.arcgis.com/4.34/" defer></script><script src="app.js?v=layer-dashboard-1" defer></script>
+</head><body>
+<header><div class="identity"><svg class="trees" viewBox="0 0 64 64" aria-hidden="true"><path fill="#27c99a" d="M20 3 6 25h7L3 42h12L8 52h10v9h5v-9h11l-8-10h12L27 25h7Z"/><path fill="#21a6ac" d="m46 8-11 20h6L30 45h12v15h6V45h13L50 28h7Z"/></svg><div><h1>Northern Wisconsin Wildfire Preparedness</h1><p>Explore community wildfire information and preparedness resources.</p></div></div><nav aria-label="Information"><button data-dialog="about">About</button><button data-dialog="sources">Data Sources</button><button data-dialog="help">Help</button></nav></header>
 <div class="workspace">
-<aside class="explore" aria-label="Explore communities">
-<h2>Find a community</h2>
-<label for="search">Community name</label><input id="search" type="search" placeholder="Search St. Germain, Minocqua…">
-<label for="county">County</label><select id="county"><option value="">All counties</option></select>
-<label for="risk">DNR classification</label><select id="risk"><option value="">All classifications</option><option>Very High</option><option>High</option><option>Concern</option><option>Not listed in DNR source</option></select>
-<div class="legend"><span><i class="very-high"></i>Very High</span><span><i class="high"></i>High</span><span><i class="concern"></i>Concern</span></div>
-<div class="section"><h2>Map layers</h2><label class="check"><input id="points" type="checkbox" checked> DNR community points</label><label class="check"><input id="municipalities" type="checkbox" checked> Municipal wildfire history</label>
-<div id="municipalLegend" class="municipal-legend"><strong>Recorded fires · 2012–2025</strong><div><i style="background:#445260"></i>0 <i style="background:#2c7082"></i>1–9 <i style="background:#22a2a6"></i>10–24 <i style="background:#e59f46"></i>25–49 <i style="background:#de5b41"></i>50+</div><p class="muted">Counts describe recorded activity, not vulnerability. Zero does not establish absence of wildfire risk.</p></div>
-<p class="muted">County layers, individual fire points and daily fire danger will be connected separately.</p></div>
-<div class="section"><h2>At a glance</h2><p id="count" aria-live="polite"></p><div id="results" class="results"></div></div>
+<aside class="sidebar" aria-label="Search and map layers">
+<div class="search-box"><label class="sr-only" for="search">Search communities and counties</label><span aria-hidden="true">⌕</span><input id="search" type="search" autocomplete="off" placeholder="Search for a community…"></div><div id="searchResults" class="search-results" aria-live="polite" hidden></div>
+<section><h2>Map layers</h2><div class="toggles">
+<label><input id="toggle-points" type="checkbox" checked><span class="layer-icon point-icon"></span><span>DNR at-risk communities</span></label>
+<label><input id="toggle-municipalities" type="checkbox"><span class="layer-icon muni-icon"></span><span>Municipal fire history</span></label>
+<label><input id="toggle-counties" type="checkbox"><span class="layer-icon county-icon"></span><span>County fire history</span></label>
+<label><input id="toggle-danger" type="checkbox"><span class="layer-icon danger-icon">♨</span><span>County fire danger</span></label>
+<label><input id="toggle-highways" type="checkbox"><span class="layer-icon road-icon">╱</span><span>Major highways</span></label>
+</div><p class="caption">Turn layers on independently. Select a visible feature to see its information.</p><div id="legends"></div></section>
+<section class="glance"><h2><span aria-hidden="true">▥</span> At a glance</h2><div class="glance-card"><h3>Highest available county fire danger</h3><p id="dangerSummary" class="caption" role="status">Checking DNR’s latest available ratings…</p><ol id="dangerTop" class="rank-list"></ol><p id="dangerChecked" class="caption"></p><button id="refreshDanger" class="text-button">Refresh ratings</button></div><button id="explore" class="outline-button">Explore summaries</button><p class="caption">Recorded fire activity: 2012–2025. Daily ratings are a separate measure.</p></section>
 </aside>
-<main aria-label="Community map"><div id="viewDiv"></div><div id="status" role="status">Loading map…</div><button id="reset" class="map-button" type="button">Reset map</button><div class="map-caption">Statewide source data · Study area to be finalized</div></main>
-<aside class="details" aria-label="Selected community" aria-live="polite">
-<div class="eyebrow">COMMUNITY DETAILS</div><h2 id="communityName">Choose a community</h2><p id="location">Select a municipality, a DNR point, or a name in the list.</p>
-<div class="risk-card"><span>Long-term DNR classification</span><strong id="classification">—</strong><p id="riskNote">This classification comes from the supplied DNR community list. It is different from daily fire danger.</p></div>
-<h3>Community context</h3><dl><div><dt>Resident population · Jan 2026</dt><dd id="population">Select a community</dd></div><div><dt>Recorded wildfires, 2012–2025</dt><dd id="fireCount">Select a community</dd></div><div><dt>Reported incident acres, 2012–2025</dt><dd id="reportedAcres">Select a community</dd></div><div><dt>Leading recorded cause, 2012–2025</dt><dd id="leadingCause">Select a municipality</dd></div><div><dt>Major highway routes</dt><dd>Pending review</dd></div></dl>
-<p class="muted">Fire totals are provisional: seven statewide records await boundary review. Acres are full incident totals, not area burned inside the municipality. DNR reporting coverage is incomplete statewide.</p><p id="matchNote" class="muted"></p>
-<div class="section"><h3>Preparedness resources</h3><a href="https://dnr.wisconsin.gov/topic/forestfire" target="_blank" rel="noopener noreferrer">Wisconsin DNR wildfire information</a></div>
-<div class="section muted"><strong>About this first version</strong><p>All 1,912 municipal county-portion records can be explored. The 569 located records from the statewide DNR list remain a separate point layer. Five Menominee TRS records still need locations. Points represent municipalities and may not fall in settlement centers. Source classifications have not been independently updated. Fire locations from 2012–2025 are summarized against July 2026 boundaries. Population is the January 2026 resident estimate; county portions are retained for municipalities spanning counties.</p><p>This map provides preparedness information. For an active emergency, follow local authorities.</p></div>
-</aside></div>
-<noscript>Enable JavaScript to use the interactive map.</noscript>
-</body></html>
+<main aria-label="Interactive wildfire map"><div id="viewDiv"></div><div id="mapStatus" role="status">Loading map…</div><button id="home" class="home-button" aria-label="Reset map extent" title="Reset map extent">⌂</button><div class="map-footnote">Wisconsin-wide data · Northern Wisconsin opening view</div></main>
+<aside id="detailPanel" class="details" aria-label="Selected feature details"><div class="detail-heading"><div><span id="detailKind" class="eyebrow">COMMUNITY INFORMATION</span><h2 id="detailName">Explore your community</h2><p id="detailLocation">Search for a place or select a feature on the map.</p></div><button id="closeDetails" class="icon-button" aria-label="Clear selection">×</button></div>
+<div id="emptyDetails"><div class="empty-mark" aria-hidden="true">⌖</div><h3>A local view of wildfire</h3><p>Select a community, municipality, or county to explore DNR designations and recorded fire activity.</p><p>Municipalities can be explored even when they are not included in DNR’s community list.</p></div>
+<div id="selectedDetails" hidden>
+<div id="designationCard" class="card"><span class="card-label">DNR community designation</span><strong id="designation" class="big-value"></strong><p id="designationNote" class="caption"></p></div>
+<div id="dangerCard" class="card"><span class="card-label">Latest available county fire danger</span><strong id="dangerRating" class="big-value"></strong><p id="dangerDate" class="caption"></p></div>
+<div class="info-note">Community designation describes long-term conditions. County fire danger is a separate, changing rating.</div>
+<h3 id="contextHeading">Community information</h3><dl id="metrics"></dl><p id="contextNote" class="caption"></p>
+<div class="resources"><h3>Preparedness resources</h3><a href="https://dnr.wisconsin.gov/topic/forestfire/planning" target="_blank" rel="noopener">Wisconsin DNR preparedness and planning</a><a href="https://apps.dnr.wi.gov/wisburn/" target="_blank" rel="noopener">Official DNR fire conditions and restrictions</a></div>
+</div><p class="detail-footer caption">An informational resource for exploring wildfire context. Follow local authorities during an emergency.</p></aside>
+</div>
+<dialog id="summaryDialog" aria-labelledby="summaryTitle"><div class="dialog-top"><div><span class="eyebrow">EXPLORE THE DATA</span><h2 id="summaryTitle">Wisconsin wildfire summaries</h2></div><button class="icon-button" data-close="summaryDialog" aria-label="Close summaries">×</button></div>
+<div class="summary-controls"><label for="summaryArea">Geography<select id="summaryArea"><option value="county">Counties</option><option value="municipality">Municipalities</option></select></label><label for="summaryMetric">Measure<select id="summaryMetric"><option value="fireCount">Recorded fires, 2012–2025</option><option value="reportedAcres">Reported incident acres, 2012–2025</option></select></label></div><p id="summaryNote" class="caption"></p><div id="summaryRows" class="summary-rows"></div></dialog>
+<dialog id="infoDialog" aria-labelledby="infoTitle"><div class="dialog-top"><h2 id="infoTitle"></h2><button class="icon-button" data-close="infoDialog" aria-label="Close information">×</button></div><div id="infoBody"></div></dialog>
+<noscript>JavaScript is required for the interactive map.</noscript></body></html>
