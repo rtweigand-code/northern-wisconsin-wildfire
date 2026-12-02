@@ -1,23 +1,24 @@
-# Northern Wisconsin Wildfire Preparedness — layer dashboard update
+# Northern Wisconsin Wildfire Preparedness
 
-Upload all eight files from this folder into the existing GitHub repository root, replacing matching files, and commit. Keep highways.geojson beside index.html. No build step or desktop Git is required. Reload the Pages website after its deployment completes.
+## Install this complete update
+Extract the ZIP first. Open your existing repository, select Add file > Upload files, and upload the eight extracted files directly into its root. Do not upload the ZIP itself or a containing folder. Commit the replacements. Reload the website after Pages deployment finishes.
 
-## What is included
-- 569 DNR community reference points.
-- 1,912 municipal county-portion polygons, with population, recorded fires, incident acreage and leading reported cause (including ties).
-- 72 county polygons with historical fire summaries.
-- A separate DNR county daily-danger service, refreshed every five minutes while the page is open. Record dates and retrieval times are distinct; older dates are not labeled as confirmed conditions today.
-- 59,603 identified Interstate, U.S., state and county highway segments, loaded only when enabled.
+## Included changes
+- Five independent geographic layers: DNR community points, municipal history polygons, county history polygons, DNR daily county danger, and highways.
+- DNR Daily County Fire Danger title in both sidebar and right panel.
+- Brief sidebar note: Ties listed alphabetically.
+- View all counties panel includes all 72 county names and danger levels; dates are omitted from table rows.
+- Record last-changed dates remain in the selected-feature panel. Removed warnings based solely on older timestamps.
+- Daily-danger methodology note in Data Sources and expanded county list, without unverified winter explanations.
+- Click empty map space to clear a selection; click another feature to switch; X remains available.
+- Uniform community symbol sizes: Concern yellow, High orange, Very High red. Legend and designation colors match.
+- Ready, Set, Go! replaces WisBURN in Preparedness resources. The general DNR planning link remains.
+- Additional verified links appear for Town of Washington in Vilas County, the six towns covered by Clam Lake Area planning materials, and Oneida County Emergency Management for Oneida selections. This is selective coverage; older plan materials are labeled.
+- Revised About, Help, and Data Sources, including named WisBURN and historical DNR dashboard links and expandable technical methods.
+- Historical summary controls remain available. Application code and CSS are formatted for readability.
 
-One search selects municipalities or counties without changing layer visibility. Five independent checkboxes control actual geographic layers. The daily-danger list shows five available counties; equal categories are tied and ordered alphabetically. Explore summaries switches between county and municipal historical fire-count and incident-acreage lists.
+## Data and limitations
+Historical fire period: 2012–2025. All 12,929 incidents enter reported-county summaries; municipal location assignment includes 12,922, with seven records awaiting spatial review. Reporting coverage is incomplete statewide; zero records does not prove no fires. Acres are whole incident totals, not area burned within boundaries. Municipalities crossing counties are county portions. Population is DOA January 2026; French Island has no matched estimate. Community designations do not form a calculated vulnerability score. Highway lines do not measure evacuation routes or capacity.
 
-## Interpretation
-There is no calculated vulnerability score. Missing DNR designations are not low-risk classifications. Community designations, recorded fire activity, and changing county danger are different measures.
-County fire counts use reported county (12,929 incidents); municipal counts use unambiguous point/boundary assignment (12,922 incidents). Seven incidents remain excluded from municipal summaries pending spatial review. Acreage refers to whole reported incidents, not polygon-intersected burned area. DNR reporting is incomplete statewide. Multi-county municipalities appear as county portions. Population is Wisconsin DOA January 2026; one portion (French Island) is unmatched. DNR community reference points may not be settlement centers. The five unmapped Menominee TRS source entries are not shown.
-
-Roads are simplified OpenStreetMap route/name-based highway segments; no evacuation routes, drive times, or independent-road counts are calculated. Polygon geometry is simplified for web display. Full analysis datasets are separate from these web files.
-
-## Validation and dependencies
-Data checks: 72 county polygons, 1,912 municipal polygons, 569 points; all points join to a municipal record. Fire totals reconcile to 12,929 county / 12,922 municipal incidents. JavaScript syntax and simulated UI checks passed for search, selection, clearing, summaries and daily-rating parsing. The DNR query returned 72 records during preparation. Browser rendering and cross-origin behavior must still be checked on the deployed Pages website.
-
-Requires an internet connection to the ArcGIS JavaScript SDK 4.34, Esri basemap services and the Wisconsin DNR service. Historical summaries/search remain usable if the map SDK is unavailable. No account credentials or API keys are embedded.
+## Verification
+JavaScript syntax and simulated interaction tests passed. All 569 mapped DNR points join to the 1,912 municipal records; 72 county records are included. All four prepared data files are unchanged from the previous full package. Archive integrity is checked. Live browser rendering and deployment still require checking on GitHub Pages. GitHub upload processing is separate from code validation.
