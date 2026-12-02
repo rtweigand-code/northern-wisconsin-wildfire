@@ -1,10 +1,10 @@
-/* Starter app: source classifications only; no composite scores or invented summaries. */
+/* DNR classifications + municipal wildfire and population summaries. No composite scores. */
 (() => {
   'use strict';
   const records = window.COMMUNITIES || [];
   const $ = id => document.getElementById(id);
   const typeNames = {T:'Town',C:'City',V:'Village'};
-  const colors = {'Very High':'#b93d36',High:'#de8c2d',Concern:'#778994'};
+  const colors = {'Very High':'#ff7770',High:'#f8b45d',Concern:'#b0c2ce'};
   let view, layer, selectionLayer, Graphic, allGraphics = [], selectedId;
   const normalize = value => value.toLowerCase().replace(/saint/g,'st').replace(/[^a-z0-9]/g,'');
   [...new Set(records.map(r=>r.county))].sort().forEach(county=>{
@@ -21,11 +21,15 @@
     $('classification').textContent=record.risk;
     $('classification').style.color=colors[record.risk];
     $('matchNote').textContent=record.note || '';
+    const fmt = new Intl.NumberFormat('en-US');
+    $('population').textContent=record.population == null ? 'Not available' : fmt.format(record.population);
+    $('fireCount').textContent=record.fireCount == null ? 'Not available' : fmt.format(record.fireCount);
+    $('reportedAcres').textContent=record.reportedAcres == null ? 'Not available' : new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(record.reportedAcres);
     document.querySelectorAll('.result').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.id)===record.id)));
     if(selectionLayer && Graphic){
       selectionLayer.visible=$('points').checked;
       selectionLayer.removeAll();
-      selectionLayer.add(new Graphic({geometry:{type:'point',longitude:record.longitude,latitude:record.latitude},symbol:{type:'simple-marker',size:19,color:[0,0,0,0],outline:{color:'#113d4e',width:2.5}}}));
+      selectionLayer.add(new Graphic({geometry:{type:'point',longitude:record.longitude,latitude:record.latitude},symbol:{type:'simple-marker',size:19,color:[0,0,0,0],outline:{color:'#6bdfed',width:2.5}}}));
     }
     if(view&&zoom)view.goTo({center:[record.longitude,record.latitude],zoom:10}).catch(error=>{if(error.name!=='AbortError')console.warn(error);});
   }
@@ -56,11 +60,11 @@
   window.require(['esri/Map','esri/Basemap','esri/layers/TileLayer','esri/views/MapView','esri/layers/GraphicsLayer','esri/Graphic'],
     (Map,Basemap,TileLayer,MapView,GraphicsLayer,ArcGraphic)=>{
       Graphic=ArcGraphic;
-      const basemap=new Basemap({baseLayers:[new TileLayer({url:'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer'})],referenceLayers:[new TileLayer({url:'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer'})]});
+      const basemap=new Basemap({baseLayers:[new TileLayer({url:'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer'})],referenceLayers:[new TileLayer({url:'https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer'})]});
       layer=new GraphicsLayer({title:'DNR community classifications'});selectionLayer=new GraphicsLayer({title:'Selected community'});
       const map=new Map({basemap,layers:[layer,selectionLayer]});
       view=new MapView({container:'viewDiv',map,center:[-90,45.5],zoom:7,popupEnabled:false});
-      allGraphics=records.map(record=>new Graphic({geometry:{type:'point',longitude:record.longitude,latitude:record.latitude},attributes:{id:record.id},symbol:{type:'simple-marker',size:8,color:colors[record.risk],outline:{color:'#ffffff',width:.8}}}));
+      allGraphics=records.map(record=>new Graphic({geometry:{type:'point',longitude:record.longitude,latitude:record.latitude},attributes:{id:record.id},symbol:{type:'simple-marker',size:8,color:colors[record.risk],outline:{color:'#17222c',width:.8}}}));
       render();
       view.on('click',async event=>{
         try{const hit=await view.hitTest(event,{include:layer});const result=hit.results.find(r=>r.type==='graphic'&&r.graphic.layer===layer);if(result)select(records.find(r=>r.id===result.graphic.attributes.id),false);}catch(error){console.warn(error);}
