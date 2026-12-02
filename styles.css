@@ -7,3 +7,5 @@ aside{background:#131e29}input[type=search],select{background:#0c1721;color:#e1e
 .muted,#location,#count,.eyebrow,dt{color:#b0c0cc}.result{background:#1b2a38;color:#e1ebf0}.result small{color:#b3c4d0}.result:hover,.result[aria-pressed=true]{background:#233e4c;border-color:#70cbdc}
 .risk-card{background:#1b2a38;border-left-color:#79d4e3}a{color:#87d8e7}main{background:#19232d}#status,.map-caption{background:#111d2bf0;color:#dbe8ef;border:1px solid #33495a}.map-button{background:#192a39;color:#dbe8ef;border-color:#466174}
 .very-high{background:#ff7770}.high{background:#f8b45d}.concern{background:#b0c2ce}
+
+.municipal-legend{font-size:.8rem;line-height:1.8;margin-top:16px}.municipal-legend i{margin-left:5px}.municipal-legend strong{display:block}.municipal-legend[hidden]{display:none}
