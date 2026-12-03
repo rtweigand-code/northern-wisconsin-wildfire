@@ -361,18 +361,6 @@ main {
   pointer-events: none
 }
 
-.home-button {
-  position: absolute;
-  left: 24px;
-  top: 110px;
-  background: #031727;
-  border: 1px solid #2d4a59;
-  border-radius: 5px;
-  width: 32px;
-  height: 32px;
-  font-size: 23px
-}
-
 .map-footnote {
   position: absolute;
   left: 22px;

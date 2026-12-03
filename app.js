@@ -600,8 +600,8 @@
   }
   window.require(['esri/Map', 'esri/views/MapView', 'esri/layers/FeatureLayer',
     'esri/layers/GraphicsLayer', 'esri/layers/GeoJSONLayer', 'esri/Graphic',
-    'esri/widgets/ScaleBar'
-  ], (EsriMap, MapView, FeatureLayer, GraphicsLayer, GeoJSONLayer, Graphic, ScaleBar) => {
+    'esri/widgets/ScaleBar', 'esri/widgets/Home'
+  ], (EsriMap, MapView, FeatureLayer, GraphicsLayer, GeoJSONLayer, Graphic, ScaleBar, Home) => {
     const fields = [{
       name: 'id',
       type: 'oid'
@@ -808,8 +808,16 @@
     ['points', 'municipalities', 'counties', 'danger', 'highways'].forEach(k => {
       if ($('toggle-' + k).checked) mapApi.visibility(k);
     });
-    $('home').onclick = () => view.goTo(statewideExtent).catch(() => {});
+
     view.when(() => {
+      // Use a native SDK Home button with an actual Viewpoint, matching Zoom.
+      // Capture the initial statewide view before any selected-feature navigation.
+      const home = new Home({
+        view,
+        viewpoint: view.viewpoint.clone(),
+        label: 'Return to statewide view'
+      });
+      view.ui.add(home, {position: 'top-left', index: 0});
       $('mapStatus').hidden = true;
       if (selected && selected.kind !== 'highway') mapApi.select(selected.feature, false);
     }).catch(() => {
